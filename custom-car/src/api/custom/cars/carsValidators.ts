@@ -10,10 +10,16 @@ export const customerCarSchema = z.object({
 		invalid_type_error: "La marca debe ser un string",
 	}).min(1),
 	year: z.number().int().min(1900),
-	// customer_id: z
-	// 	.string({ invalid_type_error: "El customer_id debe ser un string" })
-	// 	.nullable()
-	// 	.optional(),
 });
 
+export const adminCarsSchema = customerCarSchema.extend({
+    customer_id: z
+      .string({
+          required_error: "customer_id es obligatorio para admin",
+          invalid_type_error: "customer_id debe ser string",
+      })
+      .min(1, "customer_id no puede estar vacío"),
+})
+
 export type CarInput = z.infer<typeof customerCarSchema>
+export type AdminCarInput = z.infer<typeof adminCarsSchema>
