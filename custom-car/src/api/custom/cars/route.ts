@@ -2,6 +2,9 @@ import type { MedusaResponse, AuthenticatedMedusaRequest } from "@medusajs/frame
 
 export const POST = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) => {
   
+  try {
+    
+  
   const actorType = req.auth_context?.actor_type;
   const carService = req.scope.resolve("car")
   let car;
@@ -10,7 +13,7 @@ export const POST = async (req: AuthenticatedMedusaRequest, res: MedusaResponse)
   // ya que a futuro se puede desear que, por ejemplo, se envíe un
   // email solo al admin, o se asocie la acción a un admin especifico, etc
   // Pero de momento, hacen lo mismo
-  
+
   if (actorType == 'customer') {
     car = await carService.createCarForCustomer(req.body)
   }
@@ -19,6 +22,9 @@ export const POST = async (req: AuthenticatedMedusaRequest, res: MedusaResponse)
   }
 
   return res.status(201).json({ car })
+  } catch (error) {
+    return res.status(500).json({ error: error.message })
+  }
 }
 
 export const GET = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) => {
@@ -37,4 +43,17 @@ export const GET = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) 
   const cars = await carService.fetchCarsByActor(customerId)
 
   return res.status(200).json({ cars })
+}
+
+export const PATCH = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) => {
+  try {
+    
+    const carService = req.scope.resolve("car")
+    
+    const updatedCar = await carService.updateCar(req.body)
+    
+    return res.status(200).json({ car: updatedCar })
+  } catch (error) {
+    return res.status(500).json({ error: error.message })
+  }
 }

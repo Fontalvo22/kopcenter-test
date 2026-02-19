@@ -32,7 +32,6 @@ export const validateCarStructure = (schema: any) => {
 
     const customerModuleService = req.scope.resolve(Modules.CUSTOMER)
 
-
     // el doble !! es para que convierta el resultado en true
     // o false dependiendo de si encuentra un coche o no para
     // ese cliente, no nos interesa el coche en si, solo saber
@@ -50,16 +49,20 @@ export const validateCarStructure = (schema: any) => {
     }
 
     const customerCars = await carService.listCars({ customer_id: parsed.data.customer_id as string })
-    const customerAlreadyHaveACar = customerCars.length > 0
-
-    if (customerAlreadyHaveACar) {
-      res.status(400).json({
-        type: "invalid_data",
-        errors: { customer_id: ["El cliente ya tiene un coche asignado, solo se puede uno por cliente"] },
-        formErrors: [],
-      })
-      return
+    
+    if (req.method != 'PATCH') {
+      const customerAlreadyHaveACar = customerCars.length > 0
+  
+      if (customerAlreadyHaveACar) {
+        res.status(400).json({
+          type: "invalid_data",
+          errors: { customer_id: ["El cliente ya tiene un coche asignado, solo se puede uno por cliente"] },
+          formErrors: [],
+        })
+        return
+      }      
     }
+
 
     req.body = parsed.data
     next()

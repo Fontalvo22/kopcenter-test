@@ -37,7 +37,7 @@ class CarModuleService extends MedusaService({
 
   }
 
-  
+
   @InjectManager()
   async createCarForAdminCustomer(carData): Promise<CarType> {
     const [car] = await this.createCars([carData])
@@ -53,6 +53,19 @@ class CarModuleService extends MedusaService({
     
     return this.listCars({ customer_id: customerId }, {}, sharedContext)
     
+  }
+
+  @InjectManager()
+  async updateCar(data): Promise<CarType> {
+    
+    const { customer_id, ...payload } = data
+    const carsList = await this.listCars({ customer_id: customer_id })
+
+    const car = carsList[0]
+
+    let updatedCar = await this.updateCars({ id: car.id, ...payload })
+    
+    return updatedCar
   }
 }
 

@@ -17,11 +17,10 @@ export default defineMiddlewares({
     },
     {
       matcher: "/custom/cars",
-      method: ["POST"],
+      method: ["POST", "PATCH"],
       middlewares: [
         resolveCustomerIdByActor(),
         validateCarStructure(createCarSchema),
-        
       ],
     },
     {
