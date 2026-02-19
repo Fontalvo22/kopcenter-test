@@ -2,10 +2,12 @@ import {
   defineMiddlewares,
   authenticate,
 } from "@medusajs/framework/http"
-import { customerCarSchema, adminCarsSchema } from "./custom/cars/carsValidators"
-import { validateBodyByActor } from "../api/custom/cars/middlewares/validateBodyByActor"
+import { createCarSchema } from "./custom/cars/carsValidators"
+import { resolveCustomerIdByActor } from "./custom/cars/middlewares/resolveCustomerIdByActor"
 import { getCarsQuerySchema } from "./custom/cars/carsValidators"
 import { validateQueryByActor } from "../api/custom/cars/middlewares/validateQueryByActor"
+import { validateCarStructure } from "../api/custom/cars/middlewares/validateCarStructure"
+
 export default defineMiddlewares({
   routes: [
     {
@@ -17,10 +19,9 @@ export default defineMiddlewares({
       matcher: "/custom/cars",
       method: ["POST"],
       middlewares: [
-        validateBodyByActor({
-          customer: customerCarSchema,
-          user: adminCarsSchema,
-        }),
+        resolveCustomerIdByActor(),
+        validateCarStructure(createCarSchema),
+        
       ],
     },
     {
