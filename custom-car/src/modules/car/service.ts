@@ -46,19 +46,13 @@ class CarModuleService extends MedusaService({
 
   @InjectManager()
   async fetchCarsByActor(
-    actorType?: string,
-    actorId?: string,
+    customerId?: string,
     @MedusaContext() sharedContext?: Context<EntityManager>
   ): Promise<CarType[]> {
-    if (actorType === "customer") {
-      return this.listCars({ customer_id: actorId }, {}, sharedContext)
-    }
-
-    if (actorType === "user") {
-      return this.listCars({}, {}, sharedContext)
-    }
-
-    throw new Error("Actor no autorizado")
+    
+    
+    return this.listCars({ customer_id: customerId }, {}, sharedContext)
+    
   }
 }
 

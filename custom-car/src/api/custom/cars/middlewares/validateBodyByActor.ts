@@ -15,6 +15,7 @@ export const validateBodyByActor = (schemas: SchemaMap) => {
     res: MedusaResponse,
     next: MedusaNextFunction
   ): void => {
+    
     const actorType = req.auth_context?.actor_type as ActorType | undefined
 
     if (!actorType) {
@@ -23,6 +24,7 @@ export const validateBodyByActor = (schemas: SchemaMap) => {
     }
 
     const schema = schemas[actorType]
+
     if (!schema) {
       res.status(403).json({ message: `Actor '${actorType}' no permitido` })
       return
@@ -33,7 +35,6 @@ export const validateBodyByActor = (schemas: SchemaMap) => {
 
     // Esto es para devolver un json consistente y facil de consumir
     // o mostrar el frontend o donde sea
-    
     if (!parsed.success) {
       const flat = parsed.error.flatten()
       res.status(400).json({

@@ -21,5 +21,10 @@ export const adminCarsSchema = customerCarSchema.extend({
       .min(1, "customer_id no puede estar vacío"),
 })
 
+
+export const getCarsQuerySchema = z.object({
+	customer_id: z.string().min(1),
+});
+
 export type CarInput = z.infer<typeof customerCarSchema>
 export type AdminCarInput = z.infer<typeof adminCarsSchema>

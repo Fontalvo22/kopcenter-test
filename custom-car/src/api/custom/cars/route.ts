@@ -26,10 +26,18 @@ export const POST = async (req: AuthenticatedMedusaRequest, res: MedusaResponse)
 
 export const GET = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) => {
   const actorType = req.auth_context?.actor_type
-  console.error("ACTOR TYPE", actorType)
-  const actorId = req.auth_context?.actor_id
+  const validatedQuery = (req as any).validatedQuery as
+    | { customer_id?: string }
+    | undefined
+
+  const customerId =
+    actorType === "user"
+      ? validatedQuery?.customer_id
+      : req.auth_context?.actor_id
+
   const carService = req.scope.resolve(CAR_MODULE)
 
-  const cars = await carService.fetchCarsByActor(actorType, actorId)
+  const cars = await carService.fetchCarsByActor(customerId)
+  
   return res.status(200).json({ cars })
 }
