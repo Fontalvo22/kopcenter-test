@@ -9,7 +9,7 @@ export default defineMiddlewares({
   routes: [
     {
       matcher: "/custom*",
-      method: ["POST", "PUT"],
+      method: ["POST", "PATCH", "GET", "DELETE"],
       middlewares: [authenticate(["user", "customer"], ["bearer"])],
     },
     {

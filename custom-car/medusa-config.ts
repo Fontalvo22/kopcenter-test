@@ -18,5 +18,20 @@ module.exports = defineConfig({
     {
       resolve: "./src/modules/car",
     },
+    {
+      resolve: "@medusajs/medusa/notification",
+      options: {
+        providers: [
+          {
+            resolve: "@medusajs/medusa/notification-local",
+            id: "local",
+            options: {
+              channels: ["email"],
+              
+            },
+          }
+        ],
+      },
+    },
   ],
 })

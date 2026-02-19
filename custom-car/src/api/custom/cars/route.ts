@@ -25,18 +25,11 @@ export const POST = async (req: AuthenticatedMedusaRequest, res: MedusaResponse)
 }
 
 export const GET = async (req: AuthenticatedMedusaRequest, res: MedusaResponse) => {
+  const actorType = req.auth_context?.actor_type
+  console.error("ACTOR TYPE", actorType)
+  const actorId = req.auth_context?.actor_id
   const carService = req.scope.resolve(CAR_MODULE)
-  const actorType = req.auth_context?.actor_type;
-  let cars;
 
-  if (actorType == 'customer') {
-    const customerId = req.auth_context?.actor_id;
-    cars = await carService.listCars(customerId)
-  }
-
-  // if (actorType == 'user') {
-  //   cars = await carService.listCarsForAdminCustomer()
-  // }
-
-  return res.status(200).json({ cars });
+  const cars = await carService.fetchCarsByActor(actorType, actorId)
+  return res.status(200).json({ cars })
 }
