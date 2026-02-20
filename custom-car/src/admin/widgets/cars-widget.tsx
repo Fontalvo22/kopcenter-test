@@ -1,4 +1,3 @@
-// src/admin/widgets/cars-widget.tsx
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import { DetailWidgetProps } from "@medusajs/types/dist/admin/extensions";
 import { AdminCustomer } from "@medusajs/types/dist/http/customer/admin/entities";
@@ -7,74 +6,24 @@ import { adminSdk } from "../lib/sdk"
 import { useQuery, useMutation } from "@tanstack/react-query"
 import { useState } from "react"
 
-type Car = {
-  id: string
-  color: string
-  plate: string
-  model: string
-  brand: string
-  year: number
-  customer_id: string
-}
+import { Car, MyModuleResponse, PRESET_COLORS, getDisplayColor, isValidHex, isLightColor, CarDrawerProps } from "./cars.constants"
 
-type MyModuleResponse = {
-  cars: Array<Car>
-}
 
-const isValidHex = (color: string): boolean => {
-  return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color)
-}
-
-const getDisplayColor = (color: string): string => {
-  return isValidHex(color) ? color : "#6b7280"
-}
-
-const isLightColor = (hex: string): boolean => {
-  if (!isValidHex(hex)) return false
-  const c = hex.substring(1)
-  const rgb = parseInt(c, 16)
-  const r = (rgb >> 16) & 0xff
-  const g = (rgb >> 8) & 0xff
-  const b = (rgb >> 0) & 0xff
-  const luma = 0.299 * r + 0.587 * g + 0.114 * b
-  return luma > 186
-}
-
-const PRESET_COLORS = [
-  { name: "Rojo", hex: "#EF4444" },
-  { name: "Naranja", hex: "#F97316" },
-  { name: "Amarillo", hex: "#EAB308" },
-  { name: "Verde", hex: "#22C55E" },
-  { name: "Azul", hex: "#3B82F6" },
-  { name: "Morado", hex: "#A855F7" },
-  { name: "Rosa", hex: "#EC4899" },
-  { name: "Negro", hex: "#1F2937" },
-  { name: "Blanco", hex: "#F3F4F6" },
-  { name: "Gris", hex: "#6B7280" },
-  { name: "Plata", hex: "#9CA3AF" },
-  { name: "Marrón", hex: "#92400E" },
-]
-
-type EditCarDrawerProps = {
-  car: Car
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  onSuccess: () => void
-}
-
-const EditCarDrawer = ({ car, open, onOpenChange, onSuccess }: EditCarDrawerProps) => {
+const CarDrawer = ({ car, customerId, open, onOpenChange, onSuccess }: CarDrawerProps) => {
+  const isEditing = !!car
+  
   const [formData, setFormData] = useState({
-    brand: car.brand,
-    model: car.model,
-    year: car.year,
-    plate: car.plate,
-    color: car.color,
+    brand: car?.brand ?? "",
+    model: car?.model ?? "",
+    year: car?.year ?? new Date().getFullYear(),
+    plate: car?.plate ?? "",
+    color: car?.color ?? "#3B82F6",
   })
 
-  const updateMutation = useMutation({
-    mutationFn: async (data: Partial<Car> & { id: string; customer_id: string }) => {
+  const mutation = useMutation({
+    mutationFn: async (data: Partial<Car> & { customer_id: string; id?: string }) => {
       return await adminSdk.client.fetch(`/custom/cars`, {
-        method: "PATCH",
+        method: isEditing ? "PATCH" : "POST",
         body: data,
       })
     },
@@ -86,9 +35,9 @@ const EditCarDrawer = ({ car, open, onOpenChange, onSuccess }: EditCarDrawerProp
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    updateMutation.mutate({
-      id: car.id,
-      customer_id: car.customer_id,
+    mutation.mutate({
+      ...(isEditing && { id: car.id }),
+      customer_id: customerId,
       ...formData,
       year: Number(formData.year),
     })
@@ -98,7 +47,7 @@ const EditCarDrawer = ({ car, open, onOpenChange, onSuccess }: EditCarDrawerProp
     <Drawer open={open} onOpenChange={onOpenChange}>
       <Drawer.Content>
         <Drawer.Header>
-          <Drawer.Title>Edit Car</Drawer.Title>
+          <Drawer.Title>{isEditing ? "Edit Car" : "Add Car"}</Drawer.Title>
         </Drawer.Header>
         <Drawer.Body className="p-4">
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -187,10 +136,10 @@ const EditCarDrawer = ({ car, open, onOpenChange, onSuccess }: EditCarDrawerProp
           </Drawer.Close>
           <Button
             onClick={handleSubmit}
-            isLoading={updateMutation.isPending}
-            disabled={!isValidHex(formData.color)}
+            isLoading={mutation.isPending}
+            disabled={!isValidHex(formData.color) || !formData.brand || !formData.model || !formData.plate}
           >
-            Save Changes
+            {isEditing ? "Save Changes" : "Add Car"}
           </Button>
         </Drawer.Footer>
       </Drawer.Content>
@@ -258,7 +207,7 @@ const CarCard = ({ car, onEdit }: { car: Car; onEdit: () => void }) => {
   )
 }
 
-const EmptyState = () => (
+const EmptyState = ({ onAdd }: { onAdd: () => void }) => (
   <div className="flex flex-col items-center justify-center py-8 px-4">
     <div className="w-12 h-12 rounded-full bg-ui-bg-subtle flex items-center justify-center mb-3">
       <svg 
@@ -276,12 +225,16 @@ const EmptyState = () => (
       </svg>
     </div>
     <Text className="text-ui-fg-muted text-sm">No cars registered</Text>
-    <Text className="text-ui-fg-subtle text-xs">This customer doesn't have any cars yet</Text>
+    <Text className="text-ui-fg-subtle text-xs mb-3">This customer doesn't have any cars yet</Text>
+    <Button variant="secondary" size="small" onClick={onAdd}>
+      Add Car
+    </Button>
   </div>
 )
 
 const CarsWidget = ({ data: customer }: DetailWidgetProps<AdminCustomer>) => {
   const [editingCar, setEditingCar] = useState<Car | null>(null)
+  const [isAddingCar, setIsAddingCar] = useState(false)
   
   const { data, isLoading, error, refetch } = useQuery<MyModuleResponse>({
     queryKey: ["cars", customer?.id],
@@ -341,7 +294,7 @@ const CarsWidget = ({ data: customer }: DetailWidgetProps<AdminCustomer>) => {
         </div>
         
         {cars.length === 0 ? (
-          <EmptyState />
+          <EmptyState onAdd={() => setIsAddingCar(true)} />
         ) : (
           <div className="px-6 py-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -358,13 +311,21 @@ const CarsWidget = ({ data: customer }: DetailWidgetProps<AdminCustomer>) => {
       </Container>
 
       {editingCar && (
-        <EditCarDrawer
+        <CarDrawer
           car={editingCar}
+          customerId={customer.id}
           open={!!editingCar}
           onOpenChange={(open) => !open && setEditingCar(null)}
           onSuccess={() => refetch()}
         />
       )}
+
+      <CarDrawer
+        customerId={customer.id}
+        open={isAddingCar}
+        onOpenChange={setIsAddingCar}
+        onSuccess={() => refetch()}
+      />
     </>
   )
 }
