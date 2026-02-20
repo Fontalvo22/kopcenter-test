@@ -40,6 +40,7 @@ export const resolveCustomerIdByActor = () => {
       })
       return
     }
+    
     // lo dejé en el body ya que sino, debía extender el tipo de
     // MedusaRequest con una intersección o declaración de módulo
     req.body = validatedBody
