@@ -40,44 +40,42 @@ export default function LoginPage() {
                 </div>
 
                 <form className="auth-form" onSubmit={handleSubmit}>
-                    {error && <div className="auth-alert error">{error}</div>}
+                    {error && <div className="m3-alert error">{error}</div>}
 
-                    <div className="form-group">
-                        <label className="form-label" htmlFor="email">Correo electrónico</label>
-                        <input
-                            id="email"
-                            className="form-input"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="tu@correo.com"
-                            autoComplete="email"
-                            required
-                        />
-                    </div>
+                    <md-outlined-text-field
+                        label="Correo electrónico"
+                        type="email"
+                        value={email}
+                        onInput={(e: React.FormEvent<HTMLElement>) =>
+                            setEmail((e.target as HTMLInputElement).value)
+                        }
+                        required
+                    />
 
-                    <div className="form-group">
-                        <label className="form-label" htmlFor="password">Contraseña</label>
-                        <input
-                            id="password"
-                            className="form-input"
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="••••••••"
-                            autoComplete="current-password"
-                            required
-                        />
-                    </div>
+                    <md-outlined-text-field
+                        label="Contraseña"
+                        type="password"
+                        value={password}
+                        onInput={(e: React.FormEvent<HTMLElement>) =>
+                            setPassword((e.target as HTMLInputElement).value)
+                        }
+                        required
+                    />
 
-                    <button
+                    <md-filled-button
                         type="submit"
-                        className="btn btn-primary btn-lg"
                         disabled={isLoading || !email || !password}
                         style={{ width: "100%", marginTop: "8px" }}
                     >
-                        {isLoading ? <span className="spinner" /> : "Iniciar sesión"}
-                    </button>
+                        {isLoading ? (
+                            <md-circular-progress
+                                indeterminate
+                                style={{ width: "20px", height: "20px", "--md-circular-progress-active-indicator-color": "var(--md-sys-color-on-primary)" } as React.CSSProperties}
+                            />
+                        ) : (
+                            "Iniciar sesión"
+                        )}
+                    </md-filled-button>
                 </form>
 
                 <div className="auth-footer">

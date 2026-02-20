@@ -45,70 +45,62 @@ export default function RegisterPage() {
                 </div>
 
                 <form className="auth-form" onSubmit={handleSubmit}>
-                    {error && <div className="auth-alert error">{error}</div>}
-                    {success && <div className="auth-alert success">{success}</div>}
+                    {error && <div className="m3-alert error">{error}</div>}
+                    {success && <div className="m3-alert success">{success}</div>}
 
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                        <div className="form-group">
-                            <label className="form-label" htmlFor="firstName">Nombre</label>
-                            <input
-                                id="firstName"
-                                className="form-input"
-                                value={firstName}
-                                onChange={(e) => setFirstName(e.target.value)}
-                                placeholder="Juan"
-                                required
-                            />
-                        </div>
-                        <div className="form-group">
-                            <label className="form-label" htmlFor="lastName">Apellido</label>
-                            <input
-                                id="lastName"
-                                className="form-input"
-                                value={lastName}
-                                onChange={(e) => setLastName(e.target.value)}
-                                placeholder="Pérez"
-                                required
-                            />
-                        </div>
-                    </div>
-
-                    <div className="form-group">
-                        <label className="form-label" htmlFor="email">Correo electrónico</label>
-                        <input
-                            id="email"
-                            className="form-input"
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="tu@correo.com"
-                            autoComplete="email"
+                        <md-outlined-text-field
+                            label="Nombre"
+                            value={firstName}
+                            onInput={(e: React.FormEvent<HTMLElement>) =>
+                                setFirstName((e.target as HTMLInputElement).value)
+                            }
+                            required
+                        />
+                        <md-outlined-text-field
+                            label="Apellido"
+                            value={lastName}
+                            onInput={(e: React.FormEvent<HTMLElement>) =>
+                                setLastName((e.target as HTMLInputElement).value)
+                            }
                             required
                         />
                     </div>
 
-                    <div className="form-group">
-                        <label className="form-label" htmlFor="password">Contraseña</label>
-                        <input
-                            id="password"
-                            className="form-input"
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="••••••••"
-                            autoComplete="new-password"
-                            required
-                        />
-                    </div>
+                    <md-outlined-text-field
+                        label="Correo electrónico"
+                        type="email"
+                        value={email}
+                        onInput={(e: React.FormEvent<HTMLElement>) =>
+                            setEmail((e.target as HTMLInputElement).value)
+                        }
+                        required
+                    />
 
-                    <button
+                    <md-outlined-text-field
+                        label="Contraseña"
+                        type="password"
+                        value={password}
+                        onInput={(e: React.FormEvent<HTMLElement>) =>
+                            setPassword((e.target as HTMLInputElement).value)
+                        }
+                        required
+                    />
+
+                    <md-filled-button
                         type="submit"
-                        className="btn btn-primary btn-lg"
                         disabled={isLoading || !firstName || !lastName || !email || !password}
                         style={{ width: "100%", marginTop: "8px" }}
                     >
-                        {isLoading ? <span className="spinner" /> : "Crear cuenta"}
-                    </button>
+                        {isLoading ? (
+                            <md-circular-progress
+                                indeterminate
+                                style={{ width: "20px", height: "20px", "--md-circular-progress-active-indicator-color": "var(--md-sys-color-on-primary)" } as React.CSSProperties}
+                            />
+                        ) : (
+                            "Crear cuenta"
+                        )}
+                    </md-filled-button>
                 </form>
 
                 <div className="auth-footer">

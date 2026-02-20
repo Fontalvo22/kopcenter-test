@@ -70,7 +70,7 @@ export default function HomePage() {
   if (authLoading) {
     return (
       <div className="auth-page">
-        <div className="spinner" style={{ width: 32, height: 32 }} />
+        <md-circular-progress indeterminate style={{ width: "48px", height: "48px" } as React.CSSProperties} />
       </div>
     );
   }
@@ -89,12 +89,15 @@ export default function HomePage() {
         </div>
 
         {isLoadingCar ? (
-          <div className="skeleton skeleton-card" />
+          <div className="m3-skeleton" />
         ) : error ? (
           <div style={{ textAlign: "center", padding: "48px 0" }}>
-            <div className="auth-alert error" style={{ display: "inline-block" }}>{error}</div>
+            <div className="m3-alert error" style={{ display: "inline-block" }}>{error}</div>
             <div style={{ marginTop: 16 }}>
-              <button className="btn btn-secondary" onClick={fetchCar}>Reintentar</button>
+              <md-outlined-button onClick={fetchCar}>
+                <md-icon slot="icon">refresh</md-icon>
+                Reintentar
+              </md-outlined-button>
             </div>
           </div>
         ) : car ? (

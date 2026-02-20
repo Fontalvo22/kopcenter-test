@@ -12,44 +12,40 @@ export default function CarCard({ car, onEdit }: CarCardProps) {
     const lightColor = isLightColor(car.color);
 
     return (
-        <div className="car-card">
-            <div className="car-card-accent" style={{ background: `linear-gradient(90deg, ${colorHex}, ${colorHex}dd)` }} />
-            <div className="car-card-body">
+        <div className="m3-car-card">
+            <div className="m3-car-card-accent" style={{ background: `linear-gradient(90deg, ${colorHex}, ${colorHex}dd)` }} />
+            <div className="m3-car-card-body">
                 {/* Header: Brand & Model + Year */}
-                <div className="car-card-header">
+                <div className="m3-car-card-header">
                     <div>
-                        <div className="car-brand">{car.brand}</div>
-                        <div className="car-model">{car.model}</div>
+                        <div className="m3-car-brand">{car.brand}</div>
+                        <div className="m3-car-model">{car.model}</div>
                     </div>
-                    <span className="car-year-badge">{car.year}</span>
+                    <md-assist-chip label={String(car.year)} className="m3-car-year-chip" />
                 </div>
 
                 {/* Plate */}
-                <div className="car-plate">
-                    <div className="car-plate-text">{car.plate}</div>
+                <div className="m3-car-plate">
+                    <div className="m3-car-plate-text">{car.plate}</div>
                 </div>
 
                 {/* Color + Edit */}
-                <div className="car-footer">
-                    <div className="car-color-info">
-                        <div className="tooltip-wrapper">
-                            <div
-                                className="car-color-dot"
-                                style={{
-                                    backgroundColor: colorHex,
-                                    borderColor: lightColor ? "#d1d5db" : colorHex,
-                                }}
-                            />
-                            <span className="tooltip-text">{car.color}</span>
-                        </div>
-                        <span className="car-color-hex">{car.color}</span>
+                <div className="m3-car-footer">
+                    <div className="m3-car-color-info">
+                        <div
+                            className="m3-car-color-dot"
+                            style={{
+                                backgroundColor: colorHex,
+                                borderColor: lightColor ? "#d1d5db" : colorHex,
+                            }}
+                            title={car.color}
+                        />
+                        <span className="m3-car-color-hex">{car.color}</span>
                     </div>
-                    <button className="btn btn-secondary btn-sm" onClick={onEdit}>
-                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                        </svg>
+                    <md-outlined-button onClick={onEdit}>
+                        <md-icon slot="icon">edit</md-icon>
                         Editar
-                    </button>
+                    </md-outlined-button>
                 </div>
             </div>
         </div>
