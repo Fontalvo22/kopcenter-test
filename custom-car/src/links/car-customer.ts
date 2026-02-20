@@ -1,4 +1,3 @@
-// src/links/car-customer.ts
 import { defineLink } from "@medusajs/framework/utils"
 import CarModule from "../modules/car"
 import CustomerModule from "@medusajs/medusa/customer"

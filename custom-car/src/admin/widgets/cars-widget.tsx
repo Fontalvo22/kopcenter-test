@@ -331,7 +331,6 @@ const CarsWidget = ({ data: customer }: DetailWidgetProps<AdminCustomer>) => {
 }
 
 export const config = defineWidgetConfig({
-  // elige la zona donde quieres verlo
   zone: "customer.details.before",
 })
 
